@@ -14,77 +14,31 @@ An MCP (Model Context Protocol) server that provides full API coverage for Forge
 - **Release Management**: Create and manage releases
 - **Search**: Search repositories, issues, users, and code
 
-## Installation
+## Quick Start
+
+The easiest way to use this MCP server is with the pre-built container image.
+
+### Container Image
 
 ```bash
-npm install
-npm run build
+podman pull registry.timfinn.dev/timothy/forgejo-mcp:latest
 ```
 
-## Configuration
+Available tags:
+- `latest` - Latest build from main branch
+- `v0.1.0` - Stable release versions
 
-The server requires two environment variables:
+### Claude Code Configuration
 
-- `FORGEJO_URL` - Base URL of your Forgejo instance (e.g., `https://codeberg.org`)
-- `FORGEJO_TOKEN` - API token for authentication (generate in Forgejo Settings > Applications)
-
-## Usage
-
-### With Claude Code
-
-Add to your MCP settings (`~/.claude/claude_desktop_config.json`):
-
-```json
-{
-  "mcpServers": {
-    "forgejo": {
-      "command": "node",
-      "args": ["/path/to/forgejo-mcp/dist/index.js"],
-      "env": {
-        "FORGEJO_URL": "https://your-forgejo-instance.com",
-        "FORGEJO_TOKEN": "your-api-token"
-      }
-    }
-  }
-}
-```
-
-### With Podman/Docker
-
-Build the container:
-
-```bash
-podman build -t forgejo-mcp .
-```
-
-Run with environment variables:
-
-```bash
-podman run -i --rm \
-  -e FORGEJO_URL=https://your-forgejo.com \
-  -e FORGEJO_TOKEN=your-token \
-  forgejo-mcp
-```
-
-Or use podman-compose with a `.env` file:
-
-```bash
-echo "FORGEJO_URL=https://your-forgejo.com" > .env
-echo "FORGEJO_TOKEN=your-token" >> .env
-podman-compose run --rm forgejo-mcp
-```
-
-MCP configuration for container usage:
+Add to your Claude Code settings (`~/.claude/settings.json`):
 
 ```json
 {
   "mcpServers": {
     "forgejo": {
       "command": "podman",
-      "args": ["run", "-i", "--rm",
-        "-e", "FORGEJO_URL",
-        "-e", "FORGEJO_TOKEN",
-        "forgejo-mcp"],
+      "args": ["run", "-i", "--rm", "-e", "FORGEJO_URL", "-e", "FORGEJO_TOKEN",
+               "registry.timfinn.dev/timothy/forgejo-mcp:latest"],
       "env": {
         "FORGEJO_URL": "https://your-forgejo-instance.com",
         "FORGEJO_TOKEN": "your-api-token"
@@ -94,7 +48,44 @@ MCP configuration for container usage:
 }
 ```
 
-## Available Tools
+Restart Claude Code after adding the configuration.
+
+## Configuration
+
+The server requires two environment variables:
+
+- `FORGEJO_URL` - Base URL of your Forgejo instance (e.g., `https://codeberg.org`)
+- `FORGEJO_TOKEN` - API token for authentication (generate in Forgejo: Settings > Applications > Generate New Token)
+
+## Building from Source
+
+### Prerequisites
+
+- Node.js 20+
+- npm
+
+### Build
+
+```bash
+git clone https://git.timfinn.dev/timothy/forgejo-mcp.git
+cd forgejo-mcp
+npm install
+npm run build
+```
+
+### Run Locally
+
+```bash
+FORGEJO_URL=https://your-forgejo.com FORGEJO_TOKEN=your-token node dist/index.js
+```
+
+### Build Container
+
+```bash
+podman build -f Containerfile -t forgejo-mcp .
+```
+
+## Available Tools (45 total)
 
 ### Repository Tools
 
