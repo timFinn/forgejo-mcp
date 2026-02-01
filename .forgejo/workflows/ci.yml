@@ -3,8 +3,13 @@ name: CI
 on:
   push:
     branches: [main]
+    tags: ['v*']
   pull_request:
     branches: [main]
+
+env:
+  REGISTRY: registry.timfinn.dev
+  IMAGE_NAME: timothy/forgejo-mcp
 
 jobs:
   build:
@@ -29,15 +34,21 @@ jobs:
   container:
     runs-on: docker
     needs: build
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    if: github.event_name == 'push'
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Login to registry
+        run: |
+          echo "${{ secrets.REGISTRY_PASSWORD }}" | \
+            docker login ${{ env.REGISTRY }} \
+              -u ${{ secrets.REGISTRY_USERNAME }} \
+              --password-stdin
+
       - name: Build container image
         run: |
-          docker build -t forgejo-mcp:${{ github.sha }} .
-          docker tag forgejo-mcp:${{ github.sha }} forgejo-mcp:latest
+          docker build -t ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${{ github.sha }} .
 
       - name: Test container
         run: |
@@ -45,6 +56,26 @@ jobs:
             docker run -i --rm \
               -e FORGEJO_URL=https://example.com \
               -e FORGEJO_TOKEN=test \
-              forgejo-mcp:latest | \
+              ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${{ github.sha }} | \
             grep -q '"name":"list_repositories"'
           echo "Container test passed"
+
+      - name: Tag and push image
+        run: |
+          # Always push with commit SHA
+          docker push ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${{ github.sha }}
+
+          # Tag and push latest for main branch
+          if [ "${{ github.ref }}" = "refs/heads/main" ]; then
+            docker tag ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${{ github.sha }} \
+                       ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:latest
+            docker push ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:latest
+          fi
+
+          # Tag and push version for tags
+          if [[ "${{ github.ref }}" == refs/tags/v* ]]; then
+            VERSION="${{ github.ref_name }}"
+            docker tag ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${{ github.sha }} \
+                       ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${VERSION}
+            docker push ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${VERSION}
+          fi
