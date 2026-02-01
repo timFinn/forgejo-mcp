@@ -39,13 +39,6 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Login to registry
-        run: |
-          echo "${{ secrets.REGISTRY_PASSWORD }}" | \
-            docker login ${{ env.REGISTRY }} \
-              -u ${{ secrets.REGISTRY_USERNAME }} \
-              --password-stdin
-
       - name: Build container image
         run: |
           docker build -f Containerfile -t ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${{ github.sha }} .
