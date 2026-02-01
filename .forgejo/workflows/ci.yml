@@ -1,0 +1,50 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: docker
+    container:
+      image: node:20-alpine
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Build
+        run: npm run build
+
+      - name: Verify build output
+        run: |
+          test -f dist/index.js
+          echo "Build successful - dist/index.js exists"
+
+  container:
+    runs-on: docker
+    needs: build
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Build container image
+        run: |
+          docker build -t forgejo-mcp:${{ github.sha }} .
+          docker tag forgejo-mcp:${{ github.sha }} forgejo-mcp:latest
+
+      - name: Test container
+        run: |
+          echo '{"jsonrpc":"2.0","id":1,"method":"tools/list"}' | \
+            docker run -i --rm \
+              -e FORGEJO_URL=https://example.com \
+              -e FORGEJO_TOKEN=test \
+              forgejo-mcp:latest | \
+            grep -q '"name":"list_repositories"'
+          echo "Container test passed"
