@@ -50,12 +50,67 @@ Add to your Claude Code settings (`~/.claude/settings.json`):
 
 Restart Claude Code after adding the configuration.
 
+## Deployment as a Service (Docker/Unraid)
+
+The MCP server supports SSE (Server-Sent Events) transport, allowing it to run as a persistent network service.
+
+### Docker Compose
+
+```yaml
+services:
+  forgejo-mcp:
+    image: registry.timfinn.dev/timothy/forgejo-mcp:latest
+    environment:
+      - TRANSPORT=sse
+      - PORT=3000
+      - FORGEJO_URL=https://your-forgejo-instance.com
+      - FORGEJO_TOKEN=your-api-token
+    ports:
+      - "3000:3000"
+    restart: unless-stopped
+```
+
+### Unraid
+
+1. Add a new container in Unraid's Docker tab
+2. Set the repository to: `registry.timfinn.dev/timothy/forgejo-mcp:latest`
+3. Add environment variables:
+   - `TRANSPORT=sse`
+   - `PORT=3000`
+   - `FORGEJO_URL=https://your-forgejo-instance.com`
+   - `FORGEJO_TOKEN=your-api-token`
+4. Add port mapping: `3000:3000`
+
+### Endpoints
+
+When running in SSE mode, the server exposes:
+- `GET /sse` - SSE endpoint for MCP connections
+- `POST /message?sessionId=<id>` - Message endpoint for client-to-server communication
+- `GET /health` - Health check endpoint
+
+### Claude Code Configuration (SSE mode)
+
+```json
+{
+  "mcpServers": {
+    "forgejo": {
+      "url": "http://your-server:3000/sse"
+    }
+  }
+}
+```
+
 ## Configuration
 
-The server requires two environment variables:
+### Required Environment Variables
 
 - `FORGEJO_URL` - Base URL of your Forgejo instance (e.g., `https://codeberg.org`)
 - `FORGEJO_TOKEN` - API token for authentication (generate in Forgejo: Settings > Applications > Generate New Token)
+
+### Optional Environment Variables
+
+- `TRANSPORT` - Transport mode: `stdio` (default) or `sse`
+- `PORT` - Port for SSE mode (default: `3000`)
 
 ## Building from Source
 
