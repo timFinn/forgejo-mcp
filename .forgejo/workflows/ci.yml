@@ -49,6 +49,7 @@ jobs:
             docker run -i --rm \
               -e FORGEJO_URL=https://example.com \
               -e FORGEJO_TOKEN=test \
+              -e TRANSPORT=stdio \
               ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${{ github.sha }} | \
             grep -q '"name":"list_repositories"'
           echo "Container test passed"
