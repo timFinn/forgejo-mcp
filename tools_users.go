@@ -34,7 +34,7 @@ func RegisterUserTools(s *server.MCPServer, client *ForgejoClient) {
 			mcp.WithString("username", mcp.Required(), mcp.Description("Username to look up")),
 		),
 		func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
-			username := req.Params.Arguments["username"].(string)
+			username := req.GetString("username", "")
 
 			user, err := client.GetUser(ctx, username)
 			if err != nil {
@@ -55,16 +55,9 @@ func RegisterUserTools(s *server.MCPServer, client *ForgejoClient) {
 			mcp.WithNumber("limit", mcp.Description("Number of items per page")),
 		),
 		func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
-			username := req.Params.Arguments["username"].(string)
-			page := 0
-			limit := 0
-
-			if v, ok := req.Params.Arguments["page"].(float64); ok {
-				page = int(v)
-			}
-			if v, ok := req.Params.Arguments["limit"].(float64); ok {
-				limit = int(v)
-			}
+			username := req.GetString("username", "")
+			page := req.GetInt("page", 0)
+			limit := req.GetInt("limit", 0)
 
 			repos, err := client.ListUserRepos(ctx, username, page, limit)
 			if err != nil {
@@ -83,7 +76,7 @@ func RegisterUserTools(s *server.MCPServer, client *ForgejoClient) {
 			mcp.WithString("username", mcp.Required(), mcp.Description("Username")),
 		),
 		func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
-			username := req.Params.Arguments["username"].(string)
+			username := req.GetString("username", "")
 
 			orgs, err := client.ListUserOrgs(ctx, username)
 			if err != nil {

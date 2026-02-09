@@ -21,17 +21,10 @@ func RegisterBranchTools(s *server.MCPServer, client *ForgejoClient) {
 			mcp.WithNumber("limit", mcp.Description("Number of items per page")),
 		),
 		func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
-			owner := req.Params.Arguments["owner"].(string)
-			repo := req.Params.Arguments["repo"].(string)
-			page := 0
-			limit := 0
-
-			if v, ok := req.Params.Arguments["page"].(float64); ok {
-				page = int(v)
-			}
-			if v, ok := req.Params.Arguments["limit"].(float64); ok {
-				limit = int(v)
-			}
+			owner := req.GetString("owner", "")
+			repo := req.GetString("repo", "")
+			page := req.GetInt("page", 0)
+			limit := req.GetInt("limit", 0)
 
 			branches, err := client.ListBranches(ctx, owner, repo, page, limit)
 			if err != nil {
@@ -52,9 +45,9 @@ func RegisterBranchTools(s *server.MCPServer, client *ForgejoClient) {
 			mcp.WithString("branch", mcp.Required(), mcp.Description("Branch name")),
 		),
 		func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
-			owner := req.Params.Arguments["owner"].(string)
-			repo := req.Params.Arguments["repo"].(string)
-			branchName := req.Params.Arguments["branch"].(string)
+			owner := req.GetString("owner", "")
+			repo := req.GetString("repo", "")
+			branchName := req.GetString("branch", "")
 
 			branch, err := client.GetBranch(ctx, owner, repo, branchName)
 			if err != nil {
@@ -77,17 +70,13 @@ func RegisterBranchTools(s *server.MCPServer, client *ForgejoClient) {
 			mcp.WithString("old_ref_name", mcp.Description("Source ref (commit SHA, tag, etc.)")),
 		),
 		func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
-			owner := req.Params.Arguments["owner"].(string)
-			repo := req.Params.Arguments["repo"].(string)
+			owner := req.GetString("owner", "")
+			repo := req.GetString("repo", "")
 
 			opts := &CreateBranchOption{
-				NewBranchName: req.Params.Arguments["new_branch_name"].(string),
-			}
-			if v, ok := req.Params.Arguments["old_branch_name"].(string); ok {
-				opts.OldBranchName = v
-			}
-			if v, ok := req.Params.Arguments["old_ref_name"].(string); ok {
-				opts.OldRefName = v
+				NewBranchName: req.GetString("new_branch_name", ""),
+				OldBranchName: req.GetString("old_branch_name", ""),
+				OldRefName:    req.GetString("old_ref_name", ""),
 			}
 
 			branch, err := client.CreateBranch(ctx, owner, repo, opts)
@@ -109,9 +98,9 @@ func RegisterBranchTools(s *server.MCPServer, client *ForgejoClient) {
 			mcp.WithString("branch", mcp.Required(), mcp.Description("Branch name to delete")),
 		),
 		func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
-			owner := req.Params.Arguments["owner"].(string)
-			repo := req.Params.Arguments["repo"].(string)
-			branchName := req.Params.Arguments["branch"].(string)
+			owner := req.GetString("owner", "")
+			repo := req.GetString("repo", "")
+			branchName := req.GetString("branch", "")
 
 			err := client.DeleteBranch(ctx, owner, repo, branchName)
 			if err != nil {

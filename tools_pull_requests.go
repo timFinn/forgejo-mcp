@@ -25,33 +25,14 @@ func RegisterPullRequestTools(s *server.MCPServer, client *ForgejoClient) {
 			mcp.WithNumber("limit", mcp.Description("Number of items per page")),
 		),
 		func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
-			owner := req.Params.Arguments["owner"].(string)
-			repo := req.Params.Arguments["repo"].(string)
-			state := ""
-			sort := ""
-			labels := ""
-			var milestone int64
-			page := 0
-			limit := 0
-
-			if v, ok := req.Params.Arguments["state"].(string); ok {
-				state = v
-			}
-			if v, ok := req.Params.Arguments["sort"].(string); ok {
-				sort = v
-			}
-			if v, ok := req.Params.Arguments["labels"].(string); ok {
-				labels = v
-			}
-			if v, ok := req.Params.Arguments["milestone"].(float64); ok {
-				milestone = int64(v)
-			}
-			if v, ok := req.Params.Arguments["page"].(float64); ok {
-				page = int(v)
-			}
-			if v, ok := req.Params.Arguments["limit"].(float64); ok {
-				limit = int(v)
-			}
+			owner := req.GetString("owner", "")
+			repo := req.GetString("repo", "")
+			state := req.GetString("state", "")
+			sort := req.GetString("sort", "")
+			labels := req.GetString("labels", "")
+			milestone := int64(req.GetInt("milestone", 0))
+			page := req.GetInt("page", 0)
+			limit := req.GetInt("limit", 0)
 
 			prs, err := client.ListRepoPullRequests(ctx, owner, repo, state, sort, labels, milestone, page, limit)
 			if err != nil {
@@ -72,9 +53,9 @@ func RegisterPullRequestTools(s *server.MCPServer, client *ForgejoClient) {
 			mcp.WithNumber("pull_number", mcp.Required(), mcp.Description("Pull request number")),
 		),
 		func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
-			owner := req.Params.Arguments["owner"].(string)
-			repo := req.Params.Arguments["repo"].(string)
-			pullNumber := int64(req.Params.Arguments["pull_number"].(float64))
+			owner := req.GetString("owner", "")
+			repo := req.GetString("repo", "")
+			pullNumber := int64(req.GetInt("pull_number", 0))
 
 			pr, err := client.GetPullRequest(ctx, owner, repo, pullNumber)
 			if err != nil {
@@ -99,19 +80,15 @@ func RegisterPullRequestTools(s *server.MCPServer, client *ForgejoClient) {
 			mcp.WithString("assignee", mcp.Description("Username of assignee")),
 		),
 		func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
-			owner := req.Params.Arguments["owner"].(string)
-			repo := req.Params.Arguments["repo"].(string)
+			owner := req.GetString("owner", "")
+			repo := req.GetString("repo", "")
 
 			opts := &CreatePullRequestOption{
-				Title: req.Params.Arguments["title"].(string),
-				Head:  req.Params.Arguments["head"].(string),
-				Base:  req.Params.Arguments["base"].(string),
-			}
-			if v, ok := req.Params.Arguments["body"].(string); ok {
-				opts.Body = v
-			}
-			if v, ok := req.Params.Arguments["assignee"].(string); ok {
-				opts.Assignee = v
+				Title:    req.GetString("title", ""),
+				Body:     req.GetString("body", ""),
+				Head:     req.GetString("head", ""),
+				Base:     req.GetString("base", ""),
+				Assignee: req.GetString("assignee", ""),
 			}
 
 			pr, err := client.CreatePullRequest(ctx, owner, repo, opts)
@@ -138,25 +115,16 @@ func RegisterPullRequestTools(s *server.MCPServer, client *ForgejoClient) {
 			mcp.WithString("assignee", mcp.Description("Username of assignee")),
 		),
 		func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
-			owner := req.Params.Arguments["owner"].(string)
-			repo := req.Params.Arguments["repo"].(string)
-			pullNumber := int64(req.Params.Arguments["pull_number"].(float64))
+			owner := req.GetString("owner", "")
+			repo := req.GetString("repo", "")
+			pullNumber := int64(req.GetInt("pull_number", 0))
 
-			opts := &EditPullRequestOption{}
-			if v, ok := req.Params.Arguments["title"].(string); ok {
-				opts.Title = v
-			}
-			if v, ok := req.Params.Arguments["body"].(string); ok {
-				opts.Body = v
-			}
-			if v, ok := req.Params.Arguments["state"].(string); ok {
-				opts.State = v
-			}
-			if v, ok := req.Params.Arguments["base"].(string); ok {
-				opts.Base = v
-			}
-			if v, ok := req.Params.Arguments["assignee"].(string); ok {
-				opts.Assignee = v
+			opts := &EditPullRequestOption{
+				Title:    req.GetString("title", ""),
+				Body:     req.GetString("body", ""),
+				State:    req.GetString("state", ""),
+				Base:     req.GetString("base", ""),
+				Assignee: req.GetString("assignee", ""),
 			}
 
 			pr, err := client.UpdatePullRequest(ctx, owner, repo, pullNumber, opts)
@@ -183,25 +151,17 @@ func RegisterPullRequestTools(s *server.MCPServer, client *ForgejoClient) {
 			mcp.WithBoolean("force_merge", mcp.Description("Force merge even if not mergeable")),
 		),
 		func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
-			owner := req.Params.Arguments["owner"].(string)
-			repo := req.Params.Arguments["repo"].(string)
-			pullNumber := int64(req.Params.Arguments["pull_number"].(float64))
-			mergeMethod := req.Params.Arguments["merge_method"].(string)
+			owner := req.GetString("owner", "")
+			repo := req.GetString("repo", "")
+			pullNumber := int64(req.GetInt("pull_number", 0))
+			mergeMethod := req.GetString("merge_method", "merge")
 
 			opts := &MergePullRequestOption{
-				Do: mergeMethod,
-			}
-			if v, ok := req.Params.Arguments["merge_title"].(string); ok {
-				opts.MergeTitleField = v
-			}
-			if v, ok := req.Params.Arguments["merge_message"].(string); ok {
-				opts.MergeMessageField = v
-			}
-			if v, ok := req.Params.Arguments["delete_branch_after_merge"].(bool); ok {
-				opts.DeleteBranchAfterMerge = v
-			}
-			if v, ok := req.Params.Arguments["force_merge"].(bool); ok {
-				opts.ForceMerge = v
+				Do:                     mergeMethod,
+				MergeTitleField:        req.GetString("merge_title", ""),
+				MergeMessageField:      req.GetString("merge_message", ""),
+				DeleteBranchAfterMerge: req.GetBool("delete_branch_after_merge", false),
+				ForceMerge:             req.GetBool("force_merge", false),
 			}
 
 			err := client.MergePullRequest(ctx, owner, repo, pullNumber, opts)
@@ -224,18 +184,11 @@ func RegisterPullRequestTools(s *server.MCPServer, client *ForgejoClient) {
 			mcp.WithNumber("limit", mcp.Description("Number of items per page")),
 		),
 		func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
-			owner := req.Params.Arguments["owner"].(string)
-			repo := req.Params.Arguments["repo"].(string)
-			pullNumber := int64(req.Params.Arguments["pull_number"].(float64))
-			page := 0
-			limit := 0
-
-			if v, ok := req.Params.Arguments["page"].(float64); ok {
-				page = int(v)
-			}
-			if v, ok := req.Params.Arguments["limit"].(float64); ok {
-				limit = int(v)
-			}
+			owner := req.GetString("owner", "")
+			repo := req.GetString("repo", "")
+			pullNumber := int64(req.GetInt("pull_number", 0))
+			page := req.GetInt("page", 0)
+			limit := req.GetInt("limit", 0)
 
 			commits, err := client.ListPullRequestCommits(ctx, owner, repo, pullNumber, page, limit)
 			if err != nil {
@@ -258,18 +211,11 @@ func RegisterPullRequestTools(s *server.MCPServer, client *ForgejoClient) {
 			mcp.WithNumber("limit", mcp.Description("Number of items per page")),
 		),
 		func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
-			owner := req.Params.Arguments["owner"].(string)
-			repo := req.Params.Arguments["repo"].(string)
-			pullNumber := int64(req.Params.Arguments["pull_number"].(float64))
-			page := 0
-			limit := 0
-
-			if v, ok := req.Params.Arguments["page"].(float64); ok {
-				page = int(v)
-			}
-			if v, ok := req.Params.Arguments["limit"].(float64); ok {
-				limit = int(v)
-			}
+			owner := req.GetString("owner", "")
+			repo := req.GetString("repo", "")
+			pullNumber := int64(req.GetInt("pull_number", 0))
+			page := req.GetInt("page", 0)
+			limit := req.GetInt("limit", 0)
 
 			files, err := client.ListPullRequestFiles(ctx, owner, repo, pullNumber, page, limit)
 			if err != nil {

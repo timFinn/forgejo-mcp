@@ -19,15 +19,8 @@ func RegisterOrganizationTools(s *server.MCPServer, client *ForgejoClient) {
 			mcp.WithNumber("limit", mcp.Description("Number of items per page")),
 		),
 		func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
-			page := 0
-			limit := 0
-
-			if v, ok := req.Params.Arguments["page"].(float64); ok {
-				page = int(v)
-			}
-			if v, ok := req.Params.Arguments["limit"].(float64); ok {
-				limit = int(v)
-			}
+			page := req.GetInt("page", 0)
+			limit := req.GetInt("limit", 0)
 
 			orgs, err := client.ListOrgs(ctx, page, limit)
 			if err != nil {
@@ -46,7 +39,7 @@ func RegisterOrganizationTools(s *server.MCPServer, client *ForgejoClient) {
 			mcp.WithString("org", mcp.Required(), mcp.Description("Organization name")),
 		),
 		func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
-			orgName := req.Params.Arguments["org"].(string)
+			orgName := req.GetString("org", "")
 
 			org, err := client.GetOrg(ctx, orgName)
 			if err != nil {
@@ -67,16 +60,9 @@ func RegisterOrganizationTools(s *server.MCPServer, client *ForgejoClient) {
 			mcp.WithNumber("limit", mcp.Description("Number of items per page")),
 		),
 		func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
-			orgName := req.Params.Arguments["org"].(string)
-			page := 0
-			limit := 0
-
-			if v, ok := req.Params.Arguments["page"].(float64); ok {
-				page = int(v)
-			}
-			if v, ok := req.Params.Arguments["limit"].(float64); ok {
-				limit = int(v)
-			}
+			orgName := req.GetString("org", "")
+			page := req.GetInt("page", 0)
+			limit := req.GetInt("limit", 0)
 
 			repos, err := client.ListOrgRepos(ctx, orgName, page, limit)
 			if err != nil {
@@ -97,16 +83,9 @@ func RegisterOrganizationTools(s *server.MCPServer, client *ForgejoClient) {
 			mcp.WithNumber("limit", mcp.Description("Number of items per page")),
 		),
 		func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
-			orgName := req.Params.Arguments["org"].(string)
-			page := 0
-			limit := 0
-
-			if v, ok := req.Params.Arguments["page"].(float64); ok {
-				page = int(v)
-			}
-			if v, ok := req.Params.Arguments["limit"].(float64); ok {
-				limit = int(v)
-			}
+			orgName := req.GetString("org", "")
+			page := req.GetInt("page", 0)
+			limit := req.GetInt("limit", 0)
 
 			members, err := client.ListOrgMembers(ctx, orgName, page, limit)
 			if err != nil {

@@ -25,33 +25,14 @@ func RegisterIssueTools(s *server.MCPServer, client *ForgejoClient) {
 			mcp.WithNumber("limit", mcp.Description("Number of items per page")),
 		),
 		func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
-			owner := req.Params.Arguments["owner"].(string)
-			repo := req.Params.Arguments["repo"].(string)
-			state := ""
-			labels := ""
-			assignee := ""
-			milestone := ""
-			page := 0
-			limit := 0
-
-			if v, ok := req.Params.Arguments["state"].(string); ok {
-				state = v
-			}
-			if v, ok := req.Params.Arguments["labels"].(string); ok {
-				labels = v
-			}
-			if v, ok := req.Params.Arguments["assignee"].(string); ok {
-				assignee = v
-			}
-			if v, ok := req.Params.Arguments["milestone"].(string); ok {
-				milestone = v
-			}
-			if v, ok := req.Params.Arguments["page"].(float64); ok {
-				page = int(v)
-			}
-			if v, ok := req.Params.Arguments["limit"].(float64); ok {
-				limit = int(v)
-			}
+			owner := req.GetString("owner", "")
+			repo := req.GetString("repo", "")
+			state := req.GetString("state", "")
+			labels := req.GetString("labels", "")
+			assignee := req.GetString("assignee", "")
+			milestone := req.GetString("milestone", "")
+			page := req.GetInt("page", 0)
+			limit := req.GetInt("limit", 0)
 
 			issues, err := client.ListRepoIssues(ctx, owner, repo, state, labels, assignee, milestone, page, limit)
 			if err != nil {
@@ -72,9 +53,9 @@ func RegisterIssueTools(s *server.MCPServer, client *ForgejoClient) {
 			mcp.WithNumber("issue_number", mcp.Required(), mcp.Description("Issue number")),
 		),
 		func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
-			owner := req.Params.Arguments["owner"].(string)
-			repo := req.Params.Arguments["repo"].(string)
-			issueNumber := int64(req.Params.Arguments["issue_number"].(float64))
+			owner := req.GetString("owner", "")
+			repo := req.GetString("repo", "")
+			issueNumber := int64(req.GetInt("issue_number", 0))
 
 			issue, err := client.GetIssue(ctx, owner, repo, issueNumber)
 			if err != nil {
@@ -97,17 +78,13 @@ func RegisterIssueTools(s *server.MCPServer, client *ForgejoClient) {
 			mcp.WithString("assignee", mcp.Description("Username of assignee")),
 		),
 		func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
-			owner := req.Params.Arguments["owner"].(string)
-			repo := req.Params.Arguments["repo"].(string)
+			owner := req.GetString("owner", "")
+			repo := req.GetString("repo", "")
 
 			opts := &CreateIssueOption{
-				Title: req.Params.Arguments["title"].(string),
-			}
-			if v, ok := req.Params.Arguments["body"].(string); ok {
-				opts.Body = v
-			}
-			if v, ok := req.Params.Arguments["assignee"].(string); ok {
-				opts.Assignee = v
+				Title:    req.GetString("title", ""),
+				Body:     req.GetString("body", ""),
+				Assignee: req.GetString("assignee", ""),
 			}
 
 			issue, err := client.CreateIssue(ctx, owner, repo, opts)
@@ -133,22 +110,15 @@ func RegisterIssueTools(s *server.MCPServer, client *ForgejoClient) {
 			mcp.WithString("assignee", mcp.Description("Username of assignee")),
 		),
 		func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
-			owner := req.Params.Arguments["owner"].(string)
-			repo := req.Params.Arguments["repo"].(string)
-			issueNumber := int64(req.Params.Arguments["issue_number"].(float64))
+			owner := req.GetString("owner", "")
+			repo := req.GetString("repo", "")
+			issueNumber := int64(req.GetInt("issue_number", 0))
 
-			opts := &EditIssueOption{}
-			if v, ok := req.Params.Arguments["title"].(string); ok {
-				opts.Title = v
-			}
-			if v, ok := req.Params.Arguments["body"].(string); ok {
-				opts.Body = v
-			}
-			if v, ok := req.Params.Arguments["state"].(string); ok {
-				opts.State = v
-			}
-			if v, ok := req.Params.Arguments["assignee"].(string); ok {
-				opts.Assignee = v
+			opts := &EditIssueOption{
+				Title:    req.GetString("title", ""),
+				Body:     req.GetString("body", ""),
+				State:    req.GetString("state", ""),
+				Assignee: req.GetString("assignee", ""),
 			}
 
 			issue, err := client.UpdateIssue(ctx, owner, repo, issueNumber, opts)
@@ -172,18 +142,11 @@ func RegisterIssueTools(s *server.MCPServer, client *ForgejoClient) {
 			mcp.WithString("before", mcp.Description("Show comments updated before this time (ISO 8601)")),
 		),
 		func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
-			owner := req.Params.Arguments["owner"].(string)
-			repo := req.Params.Arguments["repo"].(string)
-			issueNumber := int64(req.Params.Arguments["issue_number"].(float64))
-			since := ""
-			before := ""
-
-			if v, ok := req.Params.Arguments["since"].(string); ok {
-				since = v
-			}
-			if v, ok := req.Params.Arguments["before"].(string); ok {
-				before = v
-			}
+			owner := req.GetString("owner", "")
+			repo := req.GetString("repo", "")
+			issueNumber := int64(req.GetInt("issue_number", 0))
+			since := req.GetString("since", "")
+			before := req.GetString("before", "")
 
 			comments, err := client.ListIssueComments(ctx, owner, repo, issueNumber, since, before)
 			if err != nil {
@@ -205,10 +168,10 @@ func RegisterIssueTools(s *server.MCPServer, client *ForgejoClient) {
 			mcp.WithString("body", mcp.Required(), mcp.Description("Comment body")),
 		),
 		func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
-			owner := req.Params.Arguments["owner"].(string)
-			repo := req.Params.Arguments["repo"].(string)
-			issueNumber := int64(req.Params.Arguments["issue_number"].(float64))
-			body := req.Params.Arguments["body"].(string)
+			owner := req.GetString("owner", "")
+			repo := req.GetString("repo", "")
+			issueNumber := int64(req.GetInt("issue_number", 0))
+			body := req.GetString("body", "")
 
 			comment, err := client.CreateIssueComment(ctx, owner, repo, issueNumber, body)
 			if err != nil {

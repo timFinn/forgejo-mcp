@@ -1,9 +1,8 @@
-FROM golang:1.22-alpine AS builder
+FROM golang:1.23-alpine AS builder
 WORKDIR /app
-COPY go.mod ./
-COPY go.sum* ./
-RUN go mod download
 COPY *.go ./
+COPY go.mod ./
+RUN go mod tidy && go mod download
 RUN CGO_ENABLED=0 GOOS=linux go build -ldflags="-s -w" -o forgejo-mcp .
 
 FROM alpine:3.19

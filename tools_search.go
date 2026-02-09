@@ -26,36 +26,30 @@ func RegisterSearchTools(s *server.MCPServer, client *ForgejoClient) {
 			mcp.WithNumber("limit", mcp.Description("Number of items per page")),
 		),
 		func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
-			q := req.Params.Arguments["q"].(string)
-			var topic, includeDesc, private, archived *bool
-			sort := ""
-			order := ""
-			page := 0
-			limit := 0
+			q := req.GetString("q", "")
+			sort := req.GetString("sort", "")
+			order := req.GetString("order", "")
+			page := req.GetInt("page", 0)
+			limit := req.GetInt("limit", 0)
 
-			if v, ok := req.Params.Arguments["topic"].(bool); ok {
+			// Handle optional boolean filters
+			var topic, includeDesc, private, archived *bool
+			args := req.GetArguments()
+			if _, ok := args["topic"]; ok {
+				v := req.GetBool("topic", false)
 				topic = &v
 			}
-			if v, ok := req.Params.Arguments["includeDesc"].(bool); ok {
+			if _, ok := args["includeDesc"]; ok {
+				v := req.GetBool("includeDesc", false)
 				includeDesc = &v
 			}
-			if v, ok := req.Params.Arguments["private"].(bool); ok {
+			if _, ok := args["private"]; ok {
+				v := req.GetBool("private", false)
 				private = &v
 			}
-			if v, ok := req.Params.Arguments["archived"].(bool); ok {
+			if _, ok := args["archived"]; ok {
+				v := req.GetBool("archived", false)
 				archived = &v
-			}
-			if v, ok := req.Params.Arguments["sort"].(string); ok {
-				sort = v
-			}
-			if v, ok := req.Params.Arguments["order"].(string); ok {
-				order = v
-			}
-			if v, ok := req.Params.Arguments["page"].(float64); ok {
-				page = int(v)
-			}
-			if v, ok := req.Params.Arguments["limit"].(float64); ok {
-				limit = int(v)
 			}
 
 			result, err := client.SearchRepos(ctx, q, topic, includeDesc, private, archived, sort, order, page, limit)
@@ -86,48 +80,33 @@ func RegisterSearchTools(s *server.MCPServer, client *ForgejoClient) {
 			mcp.WithNumber("limit", mcp.Description("Number of items per page")),
 		),
 		func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
-			q := req.Params.Arguments["q"].(string)
-			state := ""
-			issueType := ""
-			labels := ""
-			milestones := ""
-			owner := ""
-			var assigned, created, mentioned, reviewRequested *bool
-			page := 0
-			limit := 0
+			q := req.GetString("q", "")
+			state := req.GetString("state", "")
+			issueType := req.GetString("type", "")
+			labels := req.GetString("labels", "")
+			milestones := req.GetString("milestones", "")
+			owner := req.GetString("owner", "")
+			page := req.GetInt("page", 0)
+			limit := req.GetInt("limit", 0)
 
-			if v, ok := req.Params.Arguments["state"].(string); ok {
-				state = v
-			}
-			if v, ok := req.Params.Arguments["type"].(string); ok {
-				issueType = v
-			}
-			if v, ok := req.Params.Arguments["labels"].(string); ok {
-				labels = v
-			}
-			if v, ok := req.Params.Arguments["milestones"].(string); ok {
-				milestones = v
-			}
-			if v, ok := req.Params.Arguments["owner"].(string); ok {
-				owner = v
-			}
-			if v, ok := req.Params.Arguments["assigned"].(bool); ok {
+			// Handle optional boolean filters
+			var assigned, created, mentioned, reviewRequested *bool
+			args := req.GetArguments()
+			if _, ok := args["assigned"]; ok {
+				v := req.GetBool("assigned", false)
 				assigned = &v
 			}
-			if v, ok := req.Params.Arguments["created"].(bool); ok {
+			if _, ok := args["created"]; ok {
+				v := req.GetBool("created", false)
 				created = &v
 			}
-			if v, ok := req.Params.Arguments["mentioned"].(bool); ok {
+			if _, ok := args["mentioned"]; ok {
+				v := req.GetBool("mentioned", false)
 				mentioned = &v
 			}
-			if v, ok := req.Params.Arguments["review_requested"].(bool); ok {
+			if _, ok := args["review_requested"]; ok {
+				v := req.GetBool("review_requested", false)
 				reviewRequested = &v
-			}
-			if v, ok := req.Params.Arguments["page"].(float64); ok {
-				page = int(v)
-			}
-			if v, ok := req.Params.Arguments["limit"].(float64); ok {
-				limit = int(v)
 			}
 
 			issues, err := client.SearchIssues(ctx, q, state, issueType, labels, milestones, owner, assigned, created, mentioned, reviewRequested, page, limit)
@@ -149,16 +128,9 @@ func RegisterSearchTools(s *server.MCPServer, client *ForgejoClient) {
 			mcp.WithNumber("limit", mcp.Description("Number of items per page")),
 		),
 		func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
-			q := req.Params.Arguments["q"].(string)
-			page := 0
-			limit := 0
-
-			if v, ok := req.Params.Arguments["page"].(float64); ok {
-				page = int(v)
-			}
-			if v, ok := req.Params.Arguments["limit"].(float64); ok {
-				limit = int(v)
-			}
+			q := req.GetString("q", "")
+			page := req.GetInt("page", 0)
+			limit := req.GetInt("limit", 0)
 
 			result, err := client.SearchUsers(ctx, q, page, limit)
 			if err != nil {
@@ -179,16 +151,9 @@ func RegisterSearchTools(s *server.MCPServer, client *ForgejoClient) {
 			mcp.WithNumber("limit", mcp.Description("Number of items per page")),
 		),
 		func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
-			q := req.Params.Arguments["q"].(string)
-			page := 0
-			limit := 0
-
-			if v, ok := req.Params.Arguments["page"].(float64); ok {
-				page = int(v)
-			}
-			if v, ok := req.Params.Arguments["limit"].(float64); ok {
-				limit = int(v)
-			}
+			q := req.GetString("q", "")
+			page := req.GetInt("page", 0)
+			limit := req.GetInt("limit", 0)
 
 			result, err := client.SearchCode(ctx, q, page, limit)
 			if err != nil {

@@ -22,14 +22,10 @@ func RegisterFileTools(s *server.MCPServer, client *ForgejoClient) {
 			mcp.WithString("ref", mcp.Description("Branch, tag, or commit SHA (defaults to default branch)")),
 		),
 		func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
-			owner := req.Params.Arguments["owner"].(string)
-			repo := req.Params.Arguments["repo"].(string)
-			path := req.Params.Arguments["path"].(string)
-			ref := ""
-
-			if v, ok := req.Params.Arguments["ref"].(string); ok {
-				ref = v
-			}
+			owner := req.GetString("owner", "")
+			repo := req.GetString("repo", "")
+			path := req.GetString("path", "")
+			ref := req.GetString("ref", "")
 
 			content, err := client.GetFileContents(ctx, owner, repo, path, ref)
 			if err != nil {
@@ -69,14 +65,10 @@ func RegisterFileTools(s *server.MCPServer, client *ForgejoClient) {
 			mcp.WithString("ref", mcp.Description("Branch, tag, or commit SHA (defaults to default branch)")),
 		),
 		func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
-			owner := req.Params.Arguments["owner"].(string)
-			repo := req.Params.Arguments["repo"].(string)
-			path := req.Params.Arguments["path"].(string)
-			ref := ""
-
-			if v, ok := req.Params.Arguments["ref"].(string); ok {
-				ref = v
-			}
+			owner := req.GetString("owner", "")
+			repo := req.GetString("repo", "")
+			path := req.GetString("path", "")
+			ref := req.GetString("ref", "")
 
 			contents, err := client.GetDirectoryContents(ctx, owner, repo, path, ref)
 			if err != nil {
@@ -103,34 +95,24 @@ func RegisterFileTools(s *server.MCPServer, client *ForgejoClient) {
 			mcp.WithString("author_email", mcp.Description("Author email for the commit")),
 		),
 		func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
-			owner := req.Params.Arguments["owner"].(string)
-			repo := req.Params.Arguments["repo"].(string)
-			path := req.Params.Arguments["path"].(string)
-			content := req.Params.Arguments["content"].(string)
-			message := req.Params.Arguments["message"].(string)
+			owner := req.GetString("owner", "")
+			repo := req.GetString("repo", "")
+			path := req.GetString("path", "")
+			content := req.GetString("content", "")
+			message := req.GetString("message", "")
 
 			// Base64 encode the content
 			base64Content := base64.StdEncoding.EncodeToString([]byte(content))
 
 			opts := &CreateFileOption{
-				Content: base64Content,
-				Message: message,
-			}
-			if v, ok := req.Params.Arguments["branch"].(string); ok {
-				opts.Branch = v
-			}
-			if v, ok := req.Params.Arguments["new_branch"].(string); ok {
-				opts.NewBranch = v
+				Content:   base64Content,
+				Message:   message,
+				Branch:    req.GetString("branch", ""),
+				NewBranch: req.GetString("new_branch", ""),
 			}
 
-			authorName := ""
-			authorEmail := ""
-			if v, ok := req.Params.Arguments["author_name"].(string); ok {
-				authorName = v
-			}
-			if v, ok := req.Params.Arguments["author_email"].(string); ok {
-				authorEmail = v
-			}
+			authorName := req.GetString("author_name", "")
+			authorEmail := req.GetString("author_email", "")
 			if authorName != "" && authorEmail != "" {
 				opts.Author = &Identity{
 					Name:  authorName,
@@ -164,36 +146,26 @@ func RegisterFileTools(s *server.MCPServer, client *ForgejoClient) {
 			mcp.WithString("author_email", mcp.Description("Author email for the commit")),
 		),
 		func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
-			owner := req.Params.Arguments["owner"].(string)
-			repo := req.Params.Arguments["repo"].(string)
-			path := req.Params.Arguments["path"].(string)
-			content := req.Params.Arguments["content"].(string)
-			message := req.Params.Arguments["message"].(string)
-			sha := req.Params.Arguments["sha"].(string)
+			owner := req.GetString("owner", "")
+			repo := req.GetString("repo", "")
+			path := req.GetString("path", "")
+			content := req.GetString("content", "")
+			message := req.GetString("message", "")
+			sha := req.GetString("sha", "")
 
 			// Base64 encode the content
 			base64Content := base64.StdEncoding.EncodeToString([]byte(content))
 
 			opts := &UpdateFileOption{
-				Content: base64Content,
-				Message: message,
-				Sha:     sha,
-			}
-			if v, ok := req.Params.Arguments["branch"].(string); ok {
-				opts.Branch = v
-			}
-			if v, ok := req.Params.Arguments["new_branch"].(string); ok {
-				opts.NewBranch = v
+				Content:   base64Content,
+				Message:   message,
+				Sha:       sha,
+				Branch:    req.GetString("branch", ""),
+				NewBranch: req.GetString("new_branch", ""),
 			}
 
-			authorName := ""
-			authorEmail := ""
-			if v, ok := req.Params.Arguments["author_name"].(string); ok {
-				authorName = v
-			}
-			if v, ok := req.Params.Arguments["author_email"].(string); ok {
-				authorEmail = v
-			}
+			authorName := req.GetString("author_name", "")
+			authorEmail := req.GetString("author_email", "")
 			if authorName != "" && authorEmail != "" {
 				opts.Author = &Identity{
 					Name:  authorName,
@@ -226,31 +198,21 @@ func RegisterFileTools(s *server.MCPServer, client *ForgejoClient) {
 			mcp.WithString("author_email", mcp.Description("Author email for the commit")),
 		),
 		func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
-			owner := req.Params.Arguments["owner"].(string)
-			repo := req.Params.Arguments["repo"].(string)
-			path := req.Params.Arguments["path"].(string)
-			message := req.Params.Arguments["message"].(string)
-			sha := req.Params.Arguments["sha"].(string)
+			owner := req.GetString("owner", "")
+			repo := req.GetString("repo", "")
+			path := req.GetString("path", "")
+			message := req.GetString("message", "")
+			sha := req.GetString("sha", "")
 
 			opts := &DeleteFileOption{
-				Message: message,
-				Sha:     sha,
-			}
-			if v, ok := req.Params.Arguments["branch"].(string); ok {
-				opts.Branch = v
-			}
-			if v, ok := req.Params.Arguments["new_branch"].(string); ok {
-				opts.NewBranch = v
+				Message:   message,
+				Sha:       sha,
+				Branch:    req.GetString("branch", ""),
+				NewBranch: req.GetString("new_branch", ""),
 			}
 
-			authorName := ""
-			authorEmail := ""
-			if v, ok := req.Params.Arguments["author_name"].(string); ok {
-				authorName = v
-			}
-			if v, ok := req.Params.Arguments["author_email"].(string); ok {
-				authorEmail = v
-			}
+			authorName := req.GetString("author_name", "")
+			authorEmail := req.GetString("author_email", "")
 			if authorName != "" && authorEmail != "" {
 				opts.Author = &Identity{
 					Name:  authorName,

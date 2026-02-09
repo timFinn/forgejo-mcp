@@ -23,23 +23,20 @@ func RegisterReleaseTools(s *server.MCPServer, client *ForgejoClient) {
 			mcp.WithBoolean("prerelease", mcp.Description("Filter by prerelease status")),
 		),
 		func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
-			owner := req.Params.Arguments["owner"].(string)
-			repo := req.Params.Arguments["repo"].(string)
-			page := 0
-			limit := 0
-			var draft *bool
-			var prerelease *bool
+			owner := req.GetString("owner", "")
+			repo := req.GetString("repo", "")
+			page := req.GetInt("page", 0)
+			limit := req.GetInt("limit", 0)
 
-			if v, ok := req.Params.Arguments["page"].(float64); ok {
-				page = int(v)
-			}
-			if v, ok := req.Params.Arguments["limit"].(float64); ok {
-				limit = int(v)
-			}
-			if v, ok := req.Params.Arguments["draft"].(bool); ok {
+			// Handle optional boolean filters
+			var draft, prerelease *bool
+			args := req.GetArguments()
+			if _, ok := args["draft"]; ok {
+				v := req.GetBool("draft", false)
 				draft = &v
 			}
-			if v, ok := req.Params.Arguments["prerelease"].(bool); ok {
+			if _, ok := args["prerelease"]; ok {
+				v := req.GetBool("prerelease", false)
 				prerelease = &v
 			}
 
@@ -62,9 +59,9 @@ func RegisterReleaseTools(s *server.MCPServer, client *ForgejoClient) {
 			mcp.WithNumber("release_id", mcp.Required(), mcp.Description("Release ID")),
 		),
 		func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
-			owner := req.Params.Arguments["owner"].(string)
-			repo := req.Params.Arguments["repo"].(string)
-			releaseID := int64(req.Params.Arguments["release_id"].(float64))
+			owner := req.GetString("owner", "")
+			repo := req.GetString("repo", "")
+			releaseID := int64(req.GetInt("release_id", 0))
 
 			release, err := client.GetRelease(ctx, owner, repo, releaseID)
 			if err != nil {
@@ -85,9 +82,9 @@ func RegisterReleaseTools(s *server.MCPServer, client *ForgejoClient) {
 			mcp.WithString("tag", mcp.Required(), mcp.Description("Tag name")),
 		),
 		func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
-			owner := req.Params.Arguments["owner"].(string)
-			repo := req.Params.Arguments["repo"].(string)
-			tag := req.Params.Arguments["tag"].(string)
+			owner := req.GetString("owner", "")
+			repo := req.GetString("repo", "")
+			tag := req.GetString("tag", "")
 
 			release, err := client.GetReleaseByTag(ctx, owner, repo, tag)
 			if err != nil {
@@ -113,26 +110,16 @@ func RegisterReleaseTools(s *server.MCPServer, client *ForgejoClient) {
 			mcp.WithBoolean("prerelease", mcp.Description("Whether this is a prerelease")),
 		),
 		func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
-			owner := req.Params.Arguments["owner"].(string)
-			repo := req.Params.Arguments["repo"].(string)
+			owner := req.GetString("owner", "")
+			repo := req.GetString("repo", "")
 
 			opts := &CreateReleaseOption{
-				TagName: req.Params.Arguments["tag_name"].(string),
-			}
-			if v, ok := req.Params.Arguments["target_commitish"].(string); ok {
-				opts.TargetCommitish = v
-			}
-			if v, ok := req.Params.Arguments["name"].(string); ok {
-				opts.Name = v
-			}
-			if v, ok := req.Params.Arguments["body"].(string); ok {
-				opts.Body = v
-			}
-			if v, ok := req.Params.Arguments["draft"].(bool); ok {
-				opts.Draft = v
-			}
-			if v, ok := req.Params.Arguments["prerelease"].(bool); ok {
-				opts.Prerelease = v
+				TagName:         req.GetString("tag_name", ""),
+				TargetCommitish: req.GetString("target_commitish", ""),
+				Name:            req.GetString("name", ""),
+				Body:            req.GetString("body", ""),
+				Draft:           req.GetBool("draft", false),
+				Prerelease:      req.GetBool("prerelease", false),
 			}
 
 			release, err := client.CreateRelease(ctx, owner, repo, opts)

@@ -19,14 +19,8 @@ func RegisterRepositoryTools(s *server.MCPServer, client *ForgejoClient) {
 			mcp.WithNumber("limit", mcp.Description("Number of items per page")),
 		),
 		func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
-			page := 0
-			limit := 0
-			if v, ok := req.Params.Arguments["page"].(float64); ok {
-				page = int(v)
-			}
-			if v, ok := req.Params.Arguments["limit"].(float64); ok {
-				limit = int(v)
-			}
+			page := req.GetInt("page", 0)
+			limit := req.GetInt("limit", 0)
 
 			repos, err := client.ListMyRepos(ctx, page, limit)
 			if err != nil {
@@ -46,8 +40,8 @@ func RegisterRepositoryTools(s *server.MCPServer, client *ForgejoClient) {
 			mcp.WithString("repo", mcp.Required(), mcp.Description("Repository name")),
 		),
 		func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
-			owner := req.Params.Arguments["owner"].(string)
-			repo := req.Params.Arguments["repo"].(string)
+			owner := req.GetString("owner", "")
+			repo := req.GetString("repo", "")
 
 			repository, err := client.GetRepo(ctx, owner, repo)
 			if err != nil {
@@ -74,28 +68,14 @@ func RegisterRepositoryTools(s *server.MCPServer, client *ForgejoClient) {
 		),
 		func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
 			opts := &CreateRepoOption{
-				Name: req.Params.Arguments["name"].(string),
-			}
-			if v, ok := req.Params.Arguments["description"].(string); ok {
-				opts.Description = v
-			}
-			if v, ok := req.Params.Arguments["private"].(bool); ok {
-				opts.Private = v
-			}
-			if v, ok := req.Params.Arguments["auto_init"].(bool); ok {
-				opts.AutoInit = v
-			}
-			if v, ok := req.Params.Arguments["default_branch"].(string); ok {
-				opts.DefaultBranch = v
-			}
-			if v, ok := req.Params.Arguments["gitignores"].(string); ok {
-				opts.Gitignores = v
-			}
-			if v, ok := req.Params.Arguments["license"].(string); ok {
-				opts.License = v
-			}
-			if v, ok := req.Params.Arguments["readme"].(string); ok {
-				opts.Readme = v
+				Name:          req.GetString("name", ""),
+				Description:   req.GetString("description", ""),
+				Private:       req.GetBool("private", false),
+				AutoInit:      req.GetBool("auto_init", false),
+				DefaultBranch: req.GetString("default_branch", ""),
+				Gitignores:    req.GetString("gitignores", ""),
+				License:       req.GetString("license", ""),
+				Readme:        req.GetString("readme", ""),
 			}
 
 			repository, err := client.CreateRepo(ctx, opts)
@@ -123,30 +103,16 @@ func RegisterRepositoryTools(s *server.MCPServer, client *ForgejoClient) {
 			mcp.WithString("readme", mcp.Description("Readme template")),
 		),
 		func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
-			org := req.Params.Arguments["org"].(string)
+			org := req.GetString("org", "")
 			opts := &CreateRepoOption{
-				Name: req.Params.Arguments["name"].(string),
-			}
-			if v, ok := req.Params.Arguments["description"].(string); ok {
-				opts.Description = v
-			}
-			if v, ok := req.Params.Arguments["private"].(bool); ok {
-				opts.Private = v
-			}
-			if v, ok := req.Params.Arguments["auto_init"].(bool); ok {
-				opts.AutoInit = v
-			}
-			if v, ok := req.Params.Arguments["default_branch"].(string); ok {
-				opts.DefaultBranch = v
-			}
-			if v, ok := req.Params.Arguments["gitignores"].(string); ok {
-				opts.Gitignores = v
-			}
-			if v, ok := req.Params.Arguments["license"].(string); ok {
-				opts.License = v
-			}
-			if v, ok := req.Params.Arguments["readme"].(string); ok {
-				opts.Readme = v
+				Name:          req.GetString("name", ""),
+				Description:   req.GetString("description", ""),
+				Private:       req.GetBool("private", false),
+				AutoInit:      req.GetBool("auto_init", false),
+				DefaultBranch: req.GetString("default_branch", ""),
+				Gitignores:    req.GetString("gitignores", ""),
+				License:       req.GetString("license", ""),
+				Readme:        req.GetString("readme", ""),
 			}
 
 			repository, err := client.CreateOrgRepo(ctx, org, opts)
@@ -167,8 +133,8 @@ func RegisterRepositoryTools(s *server.MCPServer, client *ForgejoClient) {
 			mcp.WithString("repo", mcp.Required(), mcp.Description("Repository name")),
 		),
 		func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
-			owner := req.Params.Arguments["owner"].(string)
-			repo := req.Params.Arguments["repo"].(string)
+			owner := req.GetString("owner", "")
+			repo := req.GetString("repo", "")
 
 			err := client.DeleteRepo(ctx, owner, repo)
 			if err != nil {
@@ -189,15 +155,12 @@ func RegisterRepositoryTools(s *server.MCPServer, client *ForgejoClient) {
 			mcp.WithString("organization", mcp.Description("Organization to fork to")),
 		),
 		func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
-			owner := req.Params.Arguments["owner"].(string)
-			repo := req.Params.Arguments["repo"].(string)
+			owner := req.GetString("owner", "")
+			repo := req.GetString("repo", "")
 
-			opts := &ForkOption{}
-			if v, ok := req.Params.Arguments["name"].(string); ok {
-				opts.Name = v
-			}
-			if v, ok := req.Params.Arguments["organization"].(string); ok {
-				opts.Organization = v
+			opts := &ForkOption{
+				Name:         req.GetString("name", ""),
+				Organization: req.GetString("organization", ""),
 			}
 
 			forked, err := client.ForkRepo(ctx, owner, repo, opts)
@@ -220,16 +183,10 @@ func RegisterRepositoryTools(s *server.MCPServer, client *ForgejoClient) {
 			mcp.WithNumber("limit", mcp.Description("Number of items per page")),
 		),
 		func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
-			owner := req.Params.Arguments["owner"].(string)
-			repo := req.Params.Arguments["repo"].(string)
-			page := 0
-			limit := 0
-			if v, ok := req.Params.Arguments["page"].(float64); ok {
-				page = int(v)
-			}
-			if v, ok := req.Params.Arguments["limit"].(float64); ok {
-				limit = int(v)
-			}
+			owner := req.GetString("owner", "")
+			repo := req.GetString("repo", "")
+			page := req.GetInt("page", 0)
+			limit := req.GetInt("limit", 0)
 
 			forks, err := client.ListForks(ctx, owner, repo, page, limit)
 			if err != nil {
