@@ -52,7 +52,7 @@ Restart Claude Code after adding the configuration.
 
 ## Deployment as a Service (Docker/Unraid)
 
-The MCP server supports SSE (Server-Sent Events) transport, allowing it to run as a persistent network service.
+The MCP server supports HTTP transport, allowing it to run as a persistent network service.
 
 ### Docker Compose
 
@@ -61,7 +61,7 @@ services:
   forgejo-mcp:
     image: registry.timfinn.dev/timothy/forgejo-mcp:latest
     environment:
-      - TRANSPORT=sse
+      - TRANSPORT=http
       - PORT=3000
       - FORGEJO_URL=https://your-forgejo-instance.com
       - FORGEJO_TOKEN=your-api-token
@@ -75,7 +75,7 @@ services:
 1. Add a new container in Unraid's Docker tab
 2. Set the repository to: `registry.timfinn.dev/timothy/forgejo-mcp:latest`
 3. Add environment variables:
-   - `TRANSPORT=sse`
+   - `TRANSPORT=http`
    - `PORT=3000`
    - `FORGEJO_URL=https://your-forgejo-instance.com`
    - `FORGEJO_TOKEN=your-api-token`
@@ -83,18 +83,17 @@ services:
 
 ### Endpoints
 
-When running in SSE mode, the server exposes:
-- `GET /sse` - SSE endpoint for MCP connections
-- `POST /message?sessionId=<id>` - Message endpoint for client-to-server communication
+When running in HTTP mode, the server exposes:
+- `POST /mcp` - Streamable HTTP endpoint for MCP connections
 - `GET /health` - Health check endpoint
 
-### Claude Code Configuration (SSE mode)
+### Claude Code Configuration (HTTP mode)
 
 ```json
 {
   "mcpServers": {
     "forgejo": {
-      "url": "http://your-server:3000/sse"
+      "url": "http://your-server:3000/mcp"
     }
   }
 }
@@ -109,29 +108,27 @@ When running in SSE mode, the server exposes:
 
 ### Optional Environment Variables
 
-- `TRANSPORT` - Transport mode: `stdio` (default) or `sse`
-- `PORT` - Port for SSE mode (default: `3000`)
+- `TRANSPORT` - Transport mode: `stdio` (default) or `http`
+- `PORT` - Port for HTTP mode (default: `3000`)
 
 ## Building from Source
 
 ### Prerequisites
 
-- Node.js 20+
-- npm
+- Go 1.23+
 
 ### Build
 
 ```bash
 git clone https://git.timfinn.dev/timothy/forgejo-mcp.git
 cd forgejo-mcp
-npm install
-npm run build
+go build -o forgejo-mcp .
 ```
 
 ### Run Locally
 
 ```bash
-FORGEJO_URL=https://your-forgejo.com FORGEJO_TOKEN=your-token node dist/index.js
+FORGEJO_URL=https://your-forgejo.com FORGEJO_TOKEN=your-token ./forgejo-mcp
 ```
 
 ### Build Container
