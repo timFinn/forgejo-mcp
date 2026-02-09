@@ -1,20 +1,20 @@
-FROM node:20-alpine AS builder
+FROM golang:1.22-alpine AS builder
 WORKDIR /app
-COPY package*.json ./
-RUN npm install
-COPY . .
-RUN npm run build
+COPY go.mod ./
+COPY go.sum* ./
+RUN go mod download
+COPY *.go ./
+RUN CGO_ENABLED=0 GOOS=linux go build -ldflags="-s -w" -o forgejo-mcp .
 
-FROM node:20-alpine
+FROM alpine:3.19
+RUN apk --no-cache add ca-certificates
 WORKDIR /app
-COPY --from=builder /app/dist ./dist
-COPY --from=builder /app/node_modules ./node_modules
-COPY package.json ./
+COPY --from=builder /app/forgejo-mcp .
 
-# Default to SSE transport for service deployment
-ENV TRANSPORT=sse
+# Default to HTTP transport for service deployment
+ENV TRANSPORT=http
 ENV PORT=3000
 
 EXPOSE 3000
 
-ENTRYPOINT ["node", "dist/index.js"]
+ENTRYPOINT ["/app/forgejo-mcp"]

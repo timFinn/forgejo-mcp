@@ -13,26 +13,26 @@ env:
 
 jobs:
   build:
-    runs-on: node
+    runs-on: docker
     container:
-      image: node:20-alpine
+      image: golang:1.22-alpine
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Install dependencies
-        run: npm install
+      - name: Download dependencies
+        run: go mod download
 
       - name: Build
-        run: npm run build
+        run: go build -o forgejo-mcp .
 
       - name: Verify build output
         run: |
-          test -f dist/index.js
-          echo "Build successful - dist/index.js exists"
+          test -f forgejo-mcp
+          echo "Build successful - forgejo-mcp binary exists"
 
   container:
-    runs-on: node
+    runs-on: docker
     needs: build
     if: github.event_name == 'push'
     steps:
