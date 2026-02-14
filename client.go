@@ -155,6 +155,36 @@ func (c *ForgejoClient) ForkRepo(ctx context.Context, owner, repo string, opts *
 	return doRequest[*Repository](c, ctx, "POST", fmt.Sprintf("/repos/%s/%s/forks", owner, repo), opts, nil)
 }
 
+func (c *ForgejoClient) UpdateRepo(ctx context.Context, owner, repo string, opts *EditRepoOption) (*Repository, error) {
+	return doRequest[*Repository](c, ctx, "PATCH", fmt.Sprintf("/repos/%s/%s", owner, repo), opts, nil)
+}
+
+func (c *ForgejoClient) GetRepoTopics(ctx context.Context, owner, repo string, page, limit int) (*TopicListResponse, error) {
+	query := url.Values{}
+	if page > 0 {
+		query.Set("page", fmt.Sprintf("%d", page))
+	}
+	if limit > 0 {
+		query.Set("limit", fmt.Sprintf("%d", limit))
+	}
+	return doRequest[*TopicListResponse](c, ctx, "GET", fmt.Sprintf("/repos/%s/%s/topics", owner, repo), nil, query)
+}
+
+func (c *ForgejoClient) UpdateRepoTopics(ctx context.Context, owner, repo string, opts *RepoTopicOptions) error {
+	_, err := c.request(ctx, "PUT", fmt.Sprintf("/repos/%s/%s/topics", owner, repo), opts, nil)
+	return err
+}
+
+func (c *ForgejoClient) AddRepoTopic(ctx context.Context, owner, repo, topic string) error {
+	_, err := c.request(ctx, "PUT", fmt.Sprintf("/repos/%s/%s/topics/%s", owner, repo, topic), nil, nil)
+	return err
+}
+
+func (c *ForgejoClient) DeleteRepoTopic(ctx context.Context, owner, repo, topic string) error {
+	_, err := c.request(ctx, "DELETE", fmt.Sprintf("/repos/%s/%s/topics/%s", owner, repo, topic), nil, nil)
+	return err
+}
+
 func (c *ForgejoClient) ListForks(ctx context.Context, owner, repo string, page, limit int) ([]*Repository, error) {
 	query := url.Values{}
 	if page > 0 {

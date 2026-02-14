@@ -444,6 +444,50 @@ type CreateRepoOption struct {
 	TrustModel    string `json:"trust_model,omitempty"`
 }
 
+// EditRepoOption represents options for editing a repository
+type EditRepoOption struct {
+	Name                          *string `json:"name,omitempty"`
+	Description                   *string `json:"description,omitempty"`
+	Website                       *string `json:"website,omitempty"`
+	Private                       *bool   `json:"private,omitempty"`
+	Template                      *bool   `json:"template,omitempty"`
+	HasIssues                     *bool   `json:"has_issues,omitempty"`
+	HasWiki                       *bool   `json:"has_wiki,omitempty"`
+	HasPullRequests               *bool   `json:"has_pull_requests,omitempty"`
+	HasProjects                   *bool   `json:"has_projects,omitempty"`
+	HasReleases                   *bool   `json:"has_releases,omitempty"`
+	HasPackages                   *bool   `json:"has_packages,omitempty"`
+	HasActions                    *bool   `json:"has_actions,omitempty"`
+	DefaultBranch                 *string `json:"default_branch,omitempty"`
+	Archived                      *bool   `json:"archived,omitempty"`
+	DefaultMergeStyle             *string `json:"default_merge_style,omitempty"`
+	AllowMerge                    *bool   `json:"allow_merge_commits,omitempty"`
+	AllowRebase                   *bool   `json:"allow_rebase,omitempty"`
+	AllowRebaseMerge              *bool   `json:"allow_rebase_explicit,omitempty"`
+	AllowSquash                   *bool   `json:"allow_squash_merge,omitempty"`
+	AllowFastForwardOnly          *bool   `json:"allow_fast_forward_only_merge,omitempty"`
+	IgnoreWhitespaceConflicts     *bool   `json:"ignore_whitespace_conflicts,omitempty"`
+	DefaultDeleteBranchAfterMerge *bool   `json:"default_delete_branch_after_merge,omitempty"`
+	MirrorInterval                *string `json:"mirror_interval,omitempty"`
+	EnablePrune                   *bool   `json:"enable_prune,omitempty"`
+}
+
+// RepoTopicOptions represents options for replacing repository topics
+type RepoTopicOptions struct {
+	Topics []string `json:"topics"`
+}
+
+// TopicResponse represents a topic
+type TopicResponse struct {
+	ID   int64  `json:"id"`
+	Name string `json:"name"`
+}
+
+// TopicListResponse represents a list of topics
+type TopicListResponse struct {
+	Topics []*TopicResponse `json:"topics"`
+}
+
 // Identity represents author/committer identity
 type Identity struct {
 	Email string `json:"email"`
